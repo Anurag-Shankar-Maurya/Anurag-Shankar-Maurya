@@ -197,9 +197,23 @@ def _og_image_for_testimonial(test):
     return _optimize_cloudinary_url(url)
 
 
+def _sanitize_url(url):
+    """Allow only safe URL schemes (http, https, mailto, relative paths)."""
+    if not url:
+        return "#"
+    stripped = url.strip()
+    if stripped.startswith(('/', '#')):
+        return escape(stripped)
+    lower = stripped.lower()
+    if lower.startswith(('http://', 'https://', 'mailto:')):
+        return escape(stripped)
+    return "#"
+
+
 def markdown_to_html(md_text):
     """
-    Zero-dependency, high-speed Markdown to HTML converter.
+    Zero-dependency, high-speed Markdown to HTML converter with HTML escaping
+    and safe URL filtering to prevent XSS.
     Converts headers, code blocks, lists, quotes, links, and paragraphs.
     """
     if not md_text:
@@ -207,7 +221,7 @@ def markdown_to_html(md_text):
 
     safe = escape
 
-    # 1. Protect and extract code blocks
+    # 1. Protect and extract code blocks (escaped)
     code_blocks = []
     def save_code_block(match):
         lang = match.group(1) or ""
@@ -221,6 +235,19 @@ def markdown_to_html(md_text):
 
     text = re.sub(r'```([a-zA-Z0-9_\-+]*)\n([\s\S]*?)```', save_code_block, md_text)
 
+    # Escape all remaining raw HTML before applying Markdown transforms
+    # (preserve our CODE_BLOCK placeholders by temporarily swapping them out)
+    placeholders = {}
+    def _mask_placeholder(match):
+        token = f"__CODE_PLACEHOLDER_{match.group(1)}__"
+        placeholders[token] = match.group(0)
+        return token
+
+    text = re.sub(r'<!--CODE_BLOCK_(\d+)-->', _mask_placeholder, text)
+    text = safe(text)
+    for token, original in placeholders.items():
+        text = text.replace(token, original)
+
     # 2. Convert Headers
     text = re.sub(r'^######\s*(.*?)$', r'<h6>\1</h6>', text, flags=re.MULTILINE)
     text = re.sub(r'^#####\s*(.*?)$', r'<h5>\1</h5>', text, flags=re.MULTILINE)
@@ -229,17 +256,27 @@ def markdown_to_html(md_text):
     text = re.sub(r'^##\s*(.*?)$', r'<h2>\1</h2>', text, flags=re.MULTILINE)
     text = re.sub(r'^#\s*(.*?)$', r'<h1>\1</h1>', text, flags=re.MULTILINE)
 
-    # 3. Images and links
-    text = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', r'<img src="\2" alt="\1" style="max-width:100%; border-radius:12px; margin:16px 0;" />', text)
-    text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2" style="color:#000; text-decoration:underline;">\1</a>', text)
+    # 3. Images and links (with URL scheme validation)
+    def _render_img(match):
+        alt = match.group(1)
+        src = _sanitize_url(match.group(2))
+        return f'<img src="{src}" alt="{alt}" style="max-width:100%; border-radius:12px; margin:16px 0;" />'
+
+    def _render_link(match):
+        label = match.group(1)
+        href = _sanitize_url(match.group(2))
+        return f'<a href="{href}" style="color:#000; text-decoration:underline;">{label}</a>'
+
+    text = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', _render_img, text)
+    text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', _render_link, text)
 
     # 4. Bold, italic, inline code
     text = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', text)
     text = re.sub(r'\*(.*?)\*', r'<em>\1</em>', text)
     text = re.sub(r'`([^`]+)`', r'<code style="background:#f4f4f5; padding:2px 6px; border-radius:4px;">\1</code>', text)
 
-    # 5. Blockquotes
-    text = re.sub(r'^>\s*(.*?)$', r'<blockquote style="border-left:4px solid #000; padding-left:1rem; margin:1rem 0; color:#555;">\1</blockquote>', text, flags=re.MULTILINE)
+    # 5. Blockquotes (note '>' was escaped to '&gt;')
+    text = re.sub(r'^&gt;\s*(.*?)$', r'<blockquote style="border-left:4px solid #000; padding-left:1rem; margin:1rem 0; color:#555;">\1</blockquote>', text, flags=re.MULTILINE)
 
     # 6. Unordered lists
     text = re.sub(r'^\s*[-*+]\s+(.*?)$', r'<li>\1</li>', text, flags=re.MULTILINE)

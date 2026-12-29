@@ -1,5 +1,5 @@
-# command to run:
-# python manage.py copy_db postgresql://postgres:Anurag3233..@db.whexcfolyzomegsatrah.supabase.co:5432/postgres postgresql://neondb_owner:npg_0z4UPMypDIfr@ep-odd-glade-ahekcd9u.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+# Example usage:
+# python manage.py copy_db "$SOURCE_DATABASE_URL" "$DESTINATION_DATABASE_URL"
 
 import dj_database_url
 from django.core.management.base import BaseCommand

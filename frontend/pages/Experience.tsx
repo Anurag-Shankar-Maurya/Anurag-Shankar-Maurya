@@ -135,7 +135,7 @@ export const ExperienceDetailView: React.FC<{ id: number, onNavigate: (view: Vie
         schemaData={schemaData}
       />
       <Breadcrumb 
-        items={generateBreadcrumbs({ type: 'EXPERIENCE_DETAIL', id: String(id) }, experience.job_title)} 
+        items={generateBreadcrumbs({ type: 'EXPERIENCE_DETAIL', id: Number(id) }, experience.job_title)} 
         onNavigate={onNavigate} 
       />
       <div className="bg-white border border-[#E5E5E5] rounded-[3rem] p-10 md:p-12 relative overflow-hidden shadow-none">

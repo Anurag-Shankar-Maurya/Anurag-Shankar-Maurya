@@ -1,6 +1,5 @@
-from django.urls import path, include
-from . import views
 from django.urls import path
+from . import views
 
 urlpatterns = [
     # Unified Portfolio Data
@@ -71,7 +70,7 @@ urlpatterns = [
 
     # Images
     path('images/', views.ImageViewSet.as_view({'get': 'list'}), name='image-list'),
-    path('images/<int:pk>/', views.ImageViewSet.as_view({'get': 'retrieve'}), name='image-detail'),
+    path('images/<uuid:uuid>/', views.ImageViewSet.as_view({'get': 'retrieve'}), name='image-detail'),
     path('images/<uuid:uuid>/data/', views.ImageViewSet.as_view({'get': 'data'}), name='image-data'),
 
     # Site configuration

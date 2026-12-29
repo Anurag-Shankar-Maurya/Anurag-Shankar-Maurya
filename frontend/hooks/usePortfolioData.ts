@@ -67,7 +67,11 @@ export const usePortfolioData = () => {
           setSkills(data.skills);
           setImages(data.images);
           
-          localStorage.setItem(CACHE_KEY, freshDataStr);
+          try {
+            localStorage.setItem(CACHE_KEY, freshDataStr);
+          } catch (storageError) {
+            console.warn("Failed to cache portfolio data in localStorage", storageError);
+          }
         }
       } catch (error) {
         console.error("Failed to fetch fresh portfolio data in background", error);

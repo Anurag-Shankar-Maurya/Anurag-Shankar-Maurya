@@ -67,7 +67,7 @@ export const AchievementsView: React.FC<{ achievements: Achievement[], onNavigat
                 <div className="w-full md:w-56 h-36 md:h-32 rounded-[2rem] bg-[#F2F2F2] border border-[#E5E5E5] overflow-hidden flex-shrink-0 relative shadow-none">
                    {ach.image ? (
                      <img 
-                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); openSingle(ach.image, ach.title); }} 
+                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (ach.image) openSingle(ach.image, ach.title); }} 
                        src={ach.image} 
                        alt={ach.title} 
                        loading="lazy"
@@ -153,11 +153,13 @@ export const AchievementDetailView: React.FC<{ slug: string, onNavigate: (view: 
       />
       
       <div className="bg-white border border-[#E5E5E5] rounded-[3rem] overflow-hidden mb-10 shadow-none">
-         <div className="w-full h-80 bg-[#F2F2F2] border-b border-[#E5E5E5] relative overflow-hidden">
-            <button onClick={() => setLbOpen(true)} className="w-full h-full block">
-              <img src={ach.image} alt={ach.title} loading="lazy" className="w-full h-full object-cover cursor-pointer opacity-90 hover:opacity-100 transition-opacity"/>
-            </button>
-         </div>
+         {ach.image && (
+           <div className="w-full h-80 bg-[#F2F2F2] border-b border-[#E5E5E5] relative overflow-hidden">
+              <button onClick={() => setLbOpen(true)} className="w-full h-full block">
+                <img src={ach.image} alt={ach.title} loading="lazy" className="w-full h-full object-cover cursor-pointer opacity-90 hover:opacity-100 transition-opacity"/>
+              </button>
+           </div>
+         )}
          
          <div className="p-10 md:p-12">
             <span className="px-3 py-1.5 bg-[#F2F2F2] border border-[#E5E5E5] text-black font-semibold text-xs rounded-full uppercase mb-4 inline-block">{ach.achievement_type}</span>
@@ -189,7 +191,9 @@ export const AchievementDetailView: React.FC<{ slug: string, onNavigate: (view: 
         </div>
       )}
 
-      <Lightbox images={[{ src: ach.image, alt: ach.title }]} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
+      {ach.image && (
+        <Lightbox images={[{ src: ach.image, alt: ach.title }]} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
+      )}
     </main>
   );
 };

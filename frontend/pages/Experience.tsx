@@ -73,10 +73,17 @@ export const ExperienceView: React.FC<{ experience: WorkExperience[], onNavigate
               </div>
               <p className="text-[#4c4546] leading-relaxed mb-6 line-clamp-3 pl-1">{exp.description}</p>
               <div className="flex flex-wrap gap-2">
-                {exp.technologies_used?.split(',').slice(0, 5).map((t, i) => (
-                   <span key={i} className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F2F2F2] text-black border border-[#E5E5E5]">{t.trim()}</span>
-                ))}
-                {exp.technologies_used?.split(',').length > 5 && <span className="px-2.5 py-1 text-xs font-medium text-[#7e7576]">+{exp.technologies_used.split(',').length - 5} more</span>}
+                {(() => {
+                  const techList = (exp.technologies_used || '').split(',').map(t => t.trim()).filter(Boolean);
+                  return (
+                    <>
+                      {techList.slice(0, 5).map((t, i) => (
+                        <span key={i} className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F2F2F2] text-black border border-[#E5E5E5]">{t}</span>
+                      ))}
+                      {techList.length > 5 && <span className="px-2.5 py-1 text-xs font-medium text-[#7e7576]">+{techList.length - 5} more</span>}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </Link>
@@ -166,8 +173,8 @@ export const ExperienceDetailView: React.FC<{ id: number, onNavigate: (view: Vie
         <div className="relative z-10">
           <h3 className="text-xs font-bold text-[#7e7576] uppercase tracking-widest mb-4">Technologies & Stack</h3>
           <div className="flex flex-wrap gap-2">
-            {experience.technologies_used?.split(',').map((t, i) => (
-                <span key={i} className="px-4 py-2 rounded-full text-sm font-semibold bg-[#F2F2F2] text-black border border-[#E5E5E5] hover:border-black transition-all cursor-default">{t.trim()}</span>
+            {(experience.technologies_used || '').split(',').map(t => t.trim()).filter(Boolean).map((t, i) => (
+                <span key={i} className="px-4 py-2 rounded-full text-sm font-semibold bg-[#F2F2F2] text-black border border-[#E5E5E5] hover:border-black transition-all cursor-default">{t}</span>
             ))}
           </div>
         </div>

@@ -68,7 +68,7 @@ export const CertificatesView: React.FC<{ certificates: Certificate[], onNavigat
                  <div className="absolute inset-0 bg-[#1a1c1c]/5 z-10"></div>
                  {cert.certificate_image && (
                    <img 
-                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); openSingle(cert.certificate_image, cert.title); }} 
+                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (cert.certificate_image) openSingle(cert.certificate_image, cert.title); }} 
                      src={cert.certificate_image} 
                      alt={cert.title} 
                      loading="lazy"
@@ -183,17 +183,19 @@ export const CertificateDetailView: React.FC<{ slug: string, onNavigate: (view: 
             <div className="pt-8 border-t border-[#E5E5E5]">
                <h3 className="text-xs font-bold text-[#7e7576] uppercase tracking-widest mb-4">Skills Validated</h3>
                <div className="flex flex-wrap gap-2">
-                  {cert.skills?.split(',').map(s => (
-                     <span key={s} className="px-3 py-1.5 bg-[#F2F2F2] border border-[#E5E5E5] rounded-full text-sm font-semibold text-black hover:border-black transition-colors cursor-default">{s.trim()}</span>
+                  {(cert.skills || '').split(',').map(s => s.trim()).filter(Boolean).map(s => (
+                     <span key={s} className="px-3 py-1.5 bg-[#F2F2F2] border border-[#E5E5E5] rounded-full text-sm font-semibold text-black hover:border-black transition-colors cursor-default">{s}</span>
                   ))}
                </div>
             </div>
          </div>
-         <div className="bg-white border border-[#E5E5E5] p-2 rounded-[2rem] shadow-none order-1 md:order-2 hover:border-black transition-all">
-            <button onClick={() => setLbOpen(true)} className="w-full block">
-              <img src={cert.certificate_image} alt={cert.title} loading="lazy" className="w-full rounded-[1.5rem] cursor-pointer"/>
-            </button>
-         </div>
+         {cert.certificate_image && (
+           <div className="bg-white border border-[#E5E5E5] p-2 rounded-[2rem] shadow-none order-1 md:order-2 hover:border-black transition-all">
+              <button onClick={() => setLbOpen(true)} className="w-full block">
+                <img src={cert.certificate_image} alt={cert.title} loading="lazy" className="w-full rounded-[1.5rem] cursor-pointer"/>
+              </button>
+           </div>
+         )}
       </div>
 
       {cert.images && cert.images.length > 0 && (
@@ -203,7 +205,9 @@ export const CertificateDetailView: React.FC<{ slug: string, onNavigate: (view: 
         </div>
       )}
 
-      <Lightbox images={[{ src: cert.certificate_image, alt: cert.title }]} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
+      {cert.certificate_image && (
+        <Lightbox images={[{ src: cert.certificate_image, alt: cert.title }]} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
+      )}
     </main>
   );
 };

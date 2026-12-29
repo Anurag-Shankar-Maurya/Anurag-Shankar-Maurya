@@ -52,7 +52,7 @@ export const ProjectsView: React.FC<{ projects: Project[], onNavigate: (view: Vi
   // Extract unique statuses from initial projects
   const statuses = Array.from(new Set(projects.map(p => p.status)));
   const technologyCountMap = projects
-    .flatMap((p) => p.technologies.split(','))
+    .flatMap((p) => (p.technologies || '').split(','))
     .map((t) => t.trim())
     .filter(Boolean)
     .reduce((acc, tech) => {
@@ -72,7 +72,7 @@ export const ProjectsView: React.FC<{ projects: Project[], onNavigate: (view: Vi
 
   const displayedProjects = (paginatedData?.results || []).filter((project) => {
     if (!selectedTechnology) return true;
-    return project.technologies
+    return (project.technologies || '')
       .split(',')
       .map((tech) => tech.trim().toLowerCase())
       .includes(selectedTechnology.toLowerCase());
@@ -80,9 +80,10 @@ export const ProjectsView: React.FC<{ projects: Project[], onNavigate: (view: Vi
 
   const handleOpenGallery = (project: Project, index = 0) => {
     const imgs = [
-      { src: project.featured_image, alt: project.title },
-      ...(project.images?.map((i) => ({ src: i.image_url, alt: i.alt_text, caption: i.caption })) || []),
+      ...(project.featured_image ? [{ src: project.featured_image, alt: project.title }] : []),
+      ...(project.images?.filter((i): i is typeof i & { image_url: string } => Boolean(i.image_url)).map((i) => ({ src: i.image_url, alt: i.alt_text, caption: i.caption })) || []),
     ];
+    if (imgs.length === 0) return;
     setLbImages(imgs);
     setLbIndex(index);
     setLbOpen(true);
@@ -259,7 +260,7 @@ export const ProjectsView: React.FC<{ projects: Project[], onNavigate: (view: Vi
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className={`${viewMode === 'list' ? 'w-24 min-w-24 sm:w-[320px] sm:min-w-[320px] mb-0' : 'mb-6'} aspect-video bg-[#F2F2F2] rounded-[1rem] sm:rounded-[2rem] overflow-hidden relative`}>
-                  <img src={project.featured_image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-750" loading="lazy" />
+                  <img src={project.featured_image || 'https://placehold.co/600x400/18181b/FFF?text=Project'} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-750" loading="lazy" />
 
                   {/* Overlay icons: Live, Source, Demo, Gallery (hidden in mobile list mode to prevent crowding) */}
                   <div className={`absolute top-3 right-3 z-30 ${viewMode === 'list' ? 'hidden sm:flex' : 'flex'} items-center gap-2`}>
@@ -314,14 +315,21 @@ export const ProjectsView: React.FC<{ projects: Project[], onNavigate: (view: Vi
                   
                   {/* tech badges */}
                   <div className="mt-2 sm:mt-4 flex flex-wrap gap-1 sm:gap-2">
-                    {project.technologies.split(',').slice(0, 2).map(t => (
-                      <span key={t} className="px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs bg-[#F2F2F2] rounded-full text-black font-semibold">{t.trim()}</span>
-                    ))}
-                    {project.technologies.split(',').length > 2 && (
-                      <span className="px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs text-[#7e7576] bg-[#F2F2F2] rounded-full border border-dashed border-[#cfc4c5] font-semibold">
-                        +{project.technologies.split(',').length - 2}
-                      </span>
-                    )}
+                    {(() => {
+                      const techList = (project.technologies || '').split(',').map(t => t.trim()).filter(Boolean);
+                      return (
+                        <>
+                          {techList.slice(0, 2).map(t => (
+                            <span key={t} className="px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs bg-[#F2F2F2] rounded-full text-black font-semibold">{t}</span>
+                          ))}
+                          {techList.length > 2 && (
+                            <span className="px-2 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs text-[#7e7576] bg-[#F2F2F2] rounded-full border border-dashed border-[#cfc4c5] font-semibold">
+                              +{techList.length - 2}
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </Link>
@@ -445,9 +453,10 @@ export const ProjectDetailView: React.FC<{ slug: string, onNavigate: (view: View
 
   const openGallery = (startIndex = 0) => {
     const imgs = [
-      { src: project.featured_image, alt: project.title },
-      ...(project.images?.map((i) => ({ src: i.image_url, alt: i.alt_text, caption: i.caption })) || []),
+      ...(project.featured_image ? [{ src: project.featured_image, alt: project.title }] : []),
+      ...(project.images?.filter((i): i is typeof i & { image_url: string } => Boolean(i.image_url)).map((i) => ({ src: i.image_url, alt: i.alt_text, caption: i.caption })) || []),
     ];
+    if (imgs.length === 0) return;
     setLbImages(imgs);
     setLbIndex(startIndex);
     setLbOpen(true);
@@ -471,11 +480,13 @@ export const ProjectDetailView: React.FC<{ slug: string, onNavigate: (view: View
         onNavigate={onNavigate} 
       />
       
-      <div className="bg-white border border-[#E5E5E5] p-4 rounded-[3rem] mb-12 shadow-none">
-        <button onClick={() => openGallery(0)} className="w-full block">
-          <img src={project.featured_image} alt={project.title} loading="lazy" className="w-full aspect-video object-cover rounded-[2rem] cursor-pointer" />
-        </button>
-      </div>
+      {project.featured_image && (
+        <div className="bg-white border border-[#E5E5E5] p-4 rounded-[3rem] mb-12 shadow-none">
+          <button onClick={() => openGallery(0)} className="w-full block">
+            <img src={project.featured_image} alt={project.title} loading="lazy" className="w-full aspect-video object-cover rounded-[2rem] cursor-pointer" />
+          </button>
+        </div>
+      )}
 
       <Lightbox images={lbImages} initialIndex={lbIndex} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
 
@@ -528,8 +539,8 @@ export const ProjectDetailView: React.FC<{ slug: string, onNavigate: (view: View
           <div className="p-10 bg-white border border-[#E5E5E5] rounded-[3rem] shadow-none">
             <h3 className="text-xs font-bold text-[#7e7576] uppercase tracking-widest mb-6">Technologies</h3>
             <div className="flex flex-wrap gap-2">
-              {project.technologies.split(',').map(t => (
-                <span key={t} className="px-3.5 py-1.5 bg-[#F2F2F2] rounded-full text-xs font-semibold text-black border border-transparent">{t.trim()}</span>
+              {(project.technologies || '').split(',').map(t => t.trim()).filter(Boolean).map(t => (
+                <span key={t} className="px-3.5 py-1.5 bg-[#F2F2F2] rounded-full text-xs font-semibold text-black border border-transparent">{t}</span>
               ))}
             </div>
           </div>

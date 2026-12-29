@@ -102,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({ profile }) => {
           </p>
 
           <div className="flex items-center gap-3">
-            {profile?.social_links.map(link => (
+            {profile?.social_links?.map(link => (
               <a 
                 key={link.id} 
                 href={link.url} 

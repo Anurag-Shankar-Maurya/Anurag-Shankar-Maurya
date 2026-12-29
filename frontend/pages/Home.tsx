@@ -107,7 +107,7 @@ export const Home: React.FC<HomeProps> = ({
       "@type": "PostalAddress",
       "addressLocality": profile?.location
     },
-    "sameAs": profile?.social_links.map(l => l.url) || []
+    "sameAs": profile?.social_links?.map(l => l.url) || []
   };
 
   const hasTimelineData = homeExperience.length > 0 || homeEducation.length > 0;
@@ -164,11 +164,14 @@ export const Home: React.FC<HomeProps> = ({
                       Explore Portfolio
                     </Button>
                   </Link>
-                  {profile?.resume_url && (
-                    <Button variant="secondary" onClick={() => window.open(profile.resume_url, '_blank')}>
-                      <Download className="w-4 h-4 mr-2"/> Download Resume
-                    </Button>
-                  )}
+                  {profile?.resume_url && (() => {
+                    const resumeUrl = profile.resume_url;
+                    return (
+                      <Button variant="secondary" onClick={() => window.open(resumeUrl, '_blank')}>
+                        <Download className="w-4 h-4 mr-2"/> Download Resume
+                      </Button>
+                    );
+                  })()}
                 </div>
 
                 {/* Dynamic Social Badges */}
@@ -265,7 +268,7 @@ export const Home: React.FC<HomeProps> = ({
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
                   <div className="aspect-video bg-[#F2F2F2] rounded-[2rem] overflow-hidden relative">
-                    <img src={project.featured_image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-750" loading="lazy" />
+                    <img src={project.featured_image || 'https://placehold.co/600x400/18181b/FFF?text=Project'} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-750" loading="lazy" />
 
                     {/* Overlay icons: Live, Source, Demo, Gallery */}
                     <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
@@ -301,7 +304,14 @@ export const Home: React.FC<HomeProps> = ({
 
                       {project.images && project.images.length > 0 && (
                         <button
-                          onClick={(e) => { e.stopPropagation(); const imgs = [{ src: project.featured_image, alt: project.title }, ...(project.images?.map((i) => ({ src: i.image_url, alt: i.alt_text, caption: i.caption })) || [])]; setLbImages(imgs); setLbOpen(true); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const imgs = [
+                              ...(project.featured_image ? [{ src: project.featured_image, alt: project.title }] : []),
+                              ...(project.images?.filter((i): i is Image & { image_url: string } => Boolean(i.image_url)).map((i) => ({ src: i.image_url, alt: i.alt_text, caption: i.caption })) || [])
+                            ];
+                            if (imgs.length > 0) { setLbImages(imgs); setLbOpen(true); }
+                          }}
                           className="p-2 rounded-full bg-white/90 text-black border border-[#cfc4c5] hover:bg-black hover:text-white transition-all"
                           aria-label={`Open gallery for ${project.title}`}
                         >
@@ -319,14 +329,21 @@ export const Home: React.FC<HomeProps> = ({
                     <p className="text-[#4c4546] text-sm mb-4 line-clamp-3 flex-grow leading-[1.6]">{project.short_description}</p>
                     {/* tech badges */}
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {project.technologies.split(',').slice(0, 3).map(t => (
-                        <span key={t} className="px-3 py-1 text-xs bg-[#F2F2F2] rounded-full text-black font-semibold">{t.trim()}</span>
-                      ))}
-                      {project.technologies.split(',').length > 3 && (
-                        <span className="px-3 py-1 text-xs text-[#7e7576] bg-[#F2F2F2] rounded-full border border-dashed border-[#cfc4c5] font-semibold">
-                          +{project.technologies.split(',').length - 3} more
-                        </span>
-                      )}
+                      {(() => {
+                        const techList = (project.technologies || '').split(',').map(t => t.trim()).filter(Boolean);
+                        return (
+                          <>
+                            {techList.slice(0, 3).map(t => (
+                              <span key={t} className="px-3 py-1 text-xs bg-[#F2F2F2] rounded-full text-black font-semibold">{t}</span>
+                            ))}
+                            {techList.length > 3 && (
+                              <span className="px-3 py-1 text-xs text-[#7e7576] bg-[#F2F2F2] rounded-full border border-dashed border-[#cfc4c5] font-semibold">
+                                +{techList.length - 3} more
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </Link>
@@ -553,12 +570,14 @@ export const Home: React.FC<HomeProps> = ({
                             </div>
 
                             <div className="pt-3 border-t border-[#E5E5E5] flex items-center gap-3 mt-auto">
-                              <img 
-                                src={testimonial.author_image} 
-                                alt={testimonial.author_name} 
-                                className="w-8 h-8 rounded-full object-cover bg-[#f9f9f9] ring-2 ring-black/5"
-                                loading="lazy"
-                              />
+                              {testimonial.author_image && (
+                                <img 
+                                  src={testimonial.author_image} 
+                                  alt={testimonial.author_name} 
+                                  className="w-8 h-8 rounded-full object-cover bg-[#f9f9f9] ring-2 ring-black/5"
+                                  loading="lazy"
+                                />
+                              )}
                               <div className="flex-1 min-w-0">
                                  <div className="flex items-center justify-between">
                                     <div className="font-bold text-black text-xs truncate group-hover:text-black transition-colors">{testimonial.author_name}</div>
@@ -588,7 +607,7 @@ export const Home: React.FC<HomeProps> = ({
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                       {homeGallery.map((img) => (
+                       {homeGallery.filter((img): img is Image & { image_url: string } => Boolean(img.image_url)).map((img) => (
                           <div 
                             key={img.id} 
                             className="aspect-square rounded-[2rem] overflow-hidden bg-white border border-[#E5E5E5] hover:border-black group cursor-pointer shadow-none transition-all duration-300" 
@@ -650,8 +669,12 @@ export const Home: React.FC<HomeProps> = ({
                     <p className="text-[#4c4546] text-xs line-clamp-2 leading-[1.6] mb-4">{post.excerpt}</p>
                     
                     <div className="text-[10px] text-[#7e7576] font-semibold mt-auto flex items-center gap-3 pt-3 border-t border-[#E5E5E5]">
-                      <span>{new Date(post.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                      <span className="w-1 h-1 rounded-full bg-[#cfc4c5]"></span>
+                      {post.published_at && (
+                        <>
+                          <span>{new Date(post.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                          <span className="w-1 h-1 rounded-full bg-[#cfc4c5]"></span>
+                        </>
+                      )}
                       <span>{post.reading_time} min read</span>
                     </div>
                   </div>

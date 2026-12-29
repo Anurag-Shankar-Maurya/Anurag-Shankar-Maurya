@@ -88,7 +88,7 @@ export const Contact: React.FC<{ profile: ProfileDetail | null }> = ({ profile }
             <div className="mt-12 pt-10 border-t border-[#E5E5E5]">
                <h3 className="text-black font-bold mb-6">Connect on Social</h3>
                <div className="flex gap-4 flex-wrap">
-                  {profile?.social_links.map(link => (
+                  {profile?.social_links?.map(link => (
                      <a key={link.id} href={link.url} target="_blank" rel="noreferrer" className="w-12 h-12 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-black hover:bg-[#f3f3f3] hover:scale-110 hover:border-black transition-all duration-300 shadow-none">
                         {getSocialIcon(link.platform)}
                      </a>

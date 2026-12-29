@@ -96,7 +96,7 @@ export const TestimonialsView: React.FC<{ testimonials: Testimonial[], onNavigat
                <div className="mt-auto pt-5 border-t border-[#E5E5E5] flex items-center gap-3">
                  {test.author_image && (
                    <img 
-                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); openSingle(test.author_image, test.author_name); }} 
+                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (test.author_image) openSingle(test.author_image, test.author_name); }} 
                      src={test.author_image} 
                      alt={test.author_name} 
                      loading="lazy"
@@ -200,9 +200,11 @@ export const TestimonialDetailView: React.FC<{
         <div className="lg:col-span-4 space-y-6">
            <div className="bg-white border border-[#E5E5E5] p-8 rounded-[3rem] text-center relative overflow-hidden group shadow-none">
               
-              <div className="relative mx-auto w-32 h-32 rounded-full p-1 bg-[#E5E5E5] mb-6 shadow-none cursor-pointer hover:scale-105 transition-transform" onClick={() => setLbOpen(true)}>
-                 <img src={test.author_image} alt={test.author_name} loading="lazy" className="w-full h-full rounded-full object-cover border border-[#E5E5E5] bg-white"/>
-              </div>
+              {test.author_image && (
+                <div className="relative mx-auto w-32 h-32 rounded-full p-1 bg-[#E5E5E5] mb-6 shadow-none cursor-pointer hover:scale-105 transition-transform" onClick={() => setLbOpen(true)}>
+                   <img src={test.author_image} alt={test.author_name} loading="lazy" className="w-full h-full rounded-full object-cover border border-[#E5E5E5] bg-white"/>
+                </div>
+              )}
               
               <h2 className="text-2xl font-extrabold text-black mb-2">{test.author_name}</h2>
               <div className="text-black font-semibold mb-1">{test.author_title}</div>
@@ -253,7 +255,9 @@ export const TestimonialDetailView: React.FC<{
         </div>
       )}
 
-      <Lightbox images={[{ src: test.author_image, alt: test.author_name }]} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
+      {test.author_image && (
+        <Lightbox images={[{ src: test.author_image, alt: test.author_name }]} isOpen={lbOpen} onClose={() => setLbOpen(false)} />
+      )}
     </main>
   );
 };

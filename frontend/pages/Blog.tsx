@@ -84,9 +84,9 @@ export const BlogView: React.FC<{ posts: BlogPost[], onNavigate: (view: ViewStat
     fetchCategories();
   }, []);
 
-  const uniqueTags = Array.from(new Set(posts.flatMap(p => p.tags.map(t => t.slug))));
+  const uniqueTags = Array.from(new Set(posts.flatMap(p => (p.tags || []).map(t => t.slug))));
   const allTags = uniqueTags
-    .map((slug) => posts.flatMap(p => p.tags).find((t) => t.slug === slug))
+    .map((slug) => posts.flatMap(p => p.tags || []).find((t) => t.slug === slug))
     .filter(Boolean);
   const filteredTags = allTags.filter((tag) => tag?.name.toLowerCase().includes(tagSearchQuery.toLowerCase()));
   const visibleTags = showAllTags ? filteredTags : filteredTags.slice(0, 10);
@@ -298,8 +298,12 @@ export const BlogView: React.FC<{ posts: BlogPost[], onNavigate: (view: ViewStat
                     {post.excerpt}
                   </p>
                   <div className="text-[9px] sm:text-[10px] text-[#7e7576] font-semibold mt-auto flex items-center gap-1.5 sm:gap-3 pt-2 sm:pt-3 border-t border-[#E5E5E5]">
-                    <span>{new Date(post.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                    <span className="w-1 h-1 rounded-full bg-[#cfc4c5]"></span>
+                    {post.published_at && (
+                      <>
+                        <span>{new Date(post.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        <span className="w-1 h-1 rounded-full bg-[#cfc4c5]"></span>
+                      </>
+                    )}
                     <span>{post.reading_time} min read</span>
                   </div>
                 </div>
@@ -458,8 +462,8 @@ export const BlogDetailView: React.FC<{
             }
             if (isMounted && allPosts && allPosts.length > 0) {
               const sorted = [...allPosts].sort((a, b) => {
-                const timeA = new Date(a.published_at).getTime();
-                const timeB = new Date(b.published_at).getTime();
+                const timeA = a.published_at ? new Date(a.published_at).getTime() : 0;
+                const timeB = b.published_at ? new Date(b.published_at).getTime() : 0;
                 return timeB - timeA;
               });
               const idx = sorted.findIndex(p => p.slug === slug);
@@ -578,8 +582,12 @@ export const BlogDetailView: React.FC<{
            </div>
          )}
          <div className="flex items-center justify-center gap-3 sm:gap-6 text-[#7e7576] text-sm font-semibold flex-wrap">
-            <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-black"/> {new Date(post.published_at).toLocaleDateString()}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#cfc4c5]"></span>
+            {post.published_at && (
+              <>
+                <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-black"/> {new Date(post.published_at).toLocaleDateString()}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#cfc4c5]"></span>
+              </>
+            )}
             <span>{post.reading_time} min read</span>
             <span className="w-1.5 h-1.5 rounded-full bg-[#cfc4c5]"></span>
             <div className="relative inline-block" ref={shareMenuRef}>
@@ -661,13 +669,16 @@ export const BlogDetailView: React.FC<{
          </div>
       </div>
 
-      {post.featured_image && post.featured_image.trim() !== '' && (
-        <div className="w-full rounded-[3rem] overflow-hidden bg-white border border-[#E5E5E5] p-4 mb-8 shadow-none">
-           <button onClick={() => { setLbImages([{ src: post.featured_image, alt: post.title }]); setLbOpen(true); }} className="w-full block">
-             <img src={post.featured_image} alt={post.title} loading="lazy" className="w-full h-auto max-h-[550px] object-contain rounded-[2rem] cursor-pointer mx-auto" />
-           </button>
-        </div>
-      )}
+      {post.featured_image && post.featured_image.trim() !== '' && (() => {
+        const featuredImg = post.featured_image;
+        return (
+          <div className="w-full rounded-[3rem] overflow-hidden bg-white border border-[#E5E5E5] p-4 mb-8 shadow-none">
+             <button onClick={() => { setLbImages([{ src: featuredImg, alt: post.title }]); setLbOpen(true); }} className="w-full block">
+               <img src={featuredImg} alt={post.title} loading="lazy" className="w-full h-auto max-h-[550px] object-contain rounded-[2rem] cursor-pointer mx-auto" />
+             </button>
+          </div>
+        );
+      })()}
 
       {post.excerpt && post.excerpt.trim() !== '' && (
         <div className="mb-10 px-5 py-4 rounded-2xl bg-[#F9F9F9] border-l-4 border-black">

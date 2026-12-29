@@ -8,7 +8,7 @@ export interface PaginatedResponse<T> {
 
 export interface Image {
   id: number;
-  image_url: string;
+  image_url: string | null;
   alt_text: string;
   caption?: string;
   show_on_home?: boolean;
@@ -40,7 +40,7 @@ export interface ProfileDetail {
   full_name: string;
   headline: string;
   bio: string;
-  profile_image: string;
+  profile_image: string | null;
   email: string;
   phone: string;
   location: string;
@@ -48,7 +48,7 @@ export interface ProfileDetail {
   current_role: string;
   current_company: string;
   available_for_hire: boolean;
-  resume_url: string;
+  resume_url: string | null;
   social_links: SocialLink[];
   skills: Skill[];
   images: Image[];
@@ -60,7 +60,7 @@ export interface Project {
   slug: string;
   short_description: string;
   description?: string;
-  featured_image: string;
+  featured_image: string | null;
   featured_image_alt: string;
   live_url?: string;
   github_url?: string;
@@ -100,14 +100,14 @@ export interface BlogPost {
   slug: string;
   excerpt: string;
   content: string;
-  featured_image: string;
+  featured_image: string | null;
   featured_image_alt?: string;
   images?: Image[];
-  published_at: string;
+  published_at: string | null;
   reading_time: number;
   category: { name: string; slug: string; show_on_home?: boolean } | null;
   tags: { name: string; slug: string; show_on_home?: boolean }[];
-  author: string;
+  author: string | { id: number; name: string } | null;
   show_on_home?: boolean;
   // SEO Fields
   meta_title?: string;
@@ -126,7 +126,7 @@ export interface BlogPost {
 export interface WorkExperience {
   id: number;
   company_name: string;
-  company_logo: string;
+  company_logo: string | null;
   job_title: string;
   start_date: string;
   end_date?: string;
@@ -148,7 +148,7 @@ export interface Education {
   start_date: string;
   end_date?: string;
   is_current: boolean;
-  logo: string;
+  logo: string | null;
   grade?: string;
   location?: string;
   description: string;
@@ -165,7 +165,7 @@ export interface Certificate {
   issue_date: string;
   credential_url: string;
   credential_id?: string;
-  certificate_image: string;
+  certificate_image: string | null;
   description?: string;
   skills: string;
   slug: string;
@@ -182,7 +182,7 @@ export interface Achievement {
   date: string;
   description: string;
   url: string;
-  image: string;
+  image: string | null;
   images?: Image[];
   show_on_home?: boolean;
 }
@@ -193,7 +193,7 @@ export interface Testimonial {
   author_name: string;
   author_title: string;
   author_company: string;
-  author_image: string;
+  author_image: string | null;
   content: string;
   rating: number;
   relationship: string;

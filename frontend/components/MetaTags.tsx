@@ -8,9 +8,9 @@ interface MetaTagsProps {
   canonical?: string;
   ogTitle?: string;
   ogDescription?: string;
-  ogImage?: string;
+  ogImage?: string | null;
   ogType?: string;
-  publishedTime?: string;
+  publishedTime?: string | null;
   modifiedTime?: string;
   author?: string;
   schemaData?: object;

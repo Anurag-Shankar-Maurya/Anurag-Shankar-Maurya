@@ -334,6 +334,8 @@ class BlogPostListSerializer(serializers.ModelSerializer):
     
     def get_author(self, obj):
         """Return basic author info"""
+        if not obj.profile:
+            return None
         return {
             'id': obj.profile.id,
             'name': obj.profile.full_name

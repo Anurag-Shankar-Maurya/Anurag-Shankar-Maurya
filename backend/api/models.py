@@ -1,5 +1,5 @@
 import uuid
-from django.db import models
+from django.db import models, transaction
 from django.utils.text import slugify
 from django.utils import timezone
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
@@ -522,20 +522,19 @@ class Skill(models.Model):
         # Auto-fill icon based on name if not provided
         if not self.icon and self.name in self.ICON_MAPPING:
             self.icon = self.ICON_MAPPING[self.name]
-            
-        if not self.pk and self.order == 0:
-            max_order = Skill.objects.filter(profile=self.profile).aggregate(Max('order'))['order__max']
-            self.order = (max_order + 1) if max_order is not None else 0
-            
-        # Shift others if order is taken
-        if self.pk:
-            old_instance = Skill.objects.get(pk=self.pk)
-            if old_instance.order != self.order:
-                Skill.objects.filter(profile=self.profile, order__gte=self.order).exclude(pk=self.pk).update(order=F('order') + 1)
-        else:
-            Skill.objects.filter(profile=self.profile, order__gte=self.order).update(order=F('order') + 1)
-            
-        super().save(*args, **kwargs)
+
+        with transaction.atomic():
+            if not self.pk and self.order == 0:
+                max_order = Skill.objects.filter(profile=self.profile).aggregate(Max('order'))['order__max']
+                self.order = (max_order + 1) if max_order is not None else 0
+            elif self.pk:
+                old_instance = Skill.objects.get(pk=self.pk)
+                if old_instance.order != self.order:
+                    Skill.objects.filter(profile=self.profile, order__gte=self.order).exclude(pk=self.pk).update(order=F('order') + 1)
+            else:
+                Skill.objects.filter(profile=self.profile, order__gte=self.order).update(order=F('order') + 1)
+
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

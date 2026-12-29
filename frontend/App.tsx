@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
-import { Loader2 } from 'lucide-react';
 import { ViewState, BlogPost } from './types';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { Routes, Route, useNavigate, useLocation, useParams, Navigate } from 'react-router-dom';
@@ -166,27 +165,27 @@ const App: React.FC = () => {
       <ReducedMotionWrapper>
         <Suspense fallback={<SkeletonLoader type="home" />}>
           <Routes location={location}>
-            <Route path="/" element={<Suspense fallback={<SkeletonLoader type="home" />}><Home profile={profile} featuredProjects={featuredProjects} blogPosts={blogPosts} skills={skills} experience={experience} education={education} certificates={certificates} achievements={achievements} testimonials={testimonials} galleryImages={images} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/projects" element={<Suspense fallback={<SkeletonLoader type="projects-list" />}><ProjectsView projects={projects} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/projects/:slug" element={<Suspense fallback={<SkeletonLoader type="project-detail" />}><ProjectDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/blog" element={<Suspense fallback={<SkeletonLoader type="blog-list" />}><BlogView posts={blogPosts} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/blog/category/:categorySlug" element={<Suspense fallback={<SkeletonLoader type="blog-list" />}><BlogView posts={blogPosts} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/blog/tag/:tagSlug" element={<Suspense fallback={<SkeletonLoader type="blog-list" />}><BlogView posts={blogPosts} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/blog/:slug" element={<Suspense fallback={<SkeletonLoader type="blog-detail" />}><BlogDetailRoute onNavigate={navigateTo} posts={blogPosts} /></Suspense>} />
-            <Route path="/contact" element={<Suspense fallback={<SkeletonLoader type="contact" />}><Contact profile={profile} /></Suspense>} />
-            <Route path="/experience" element={<Suspense fallback={<SkeletonLoader type="experience-list" />}><ExperienceView experience={experience} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/experience/:id" element={<Suspense fallback={<SkeletonLoader type="experience-detail" />}><ExperienceDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/education" element={<Suspense fallback={<SkeletonLoader type="education-list" />}><EducationView education={education} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/education/:slug" element={<Suspense fallback={<SkeletonLoader type="education-detail" />}><EducationDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/skills" element={<Suspense fallback={<SkeletonLoader type="skills-list" />}><SkillsView skills={skills} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/skills/:slug" element={<Suspense fallback={<SkeletonLoader type="skill-detail" />}><SkillDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/certificates" element={<Suspense fallback={<SkeletonLoader type="certificates-list" />}><CertificatesView certificates={certificates} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/certificates/:slug" element={<Suspense fallback={<SkeletonLoader type="certificate-detail" />}><CertificateDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/achievements" element={<Suspense fallback={<SkeletonLoader type="achievements-list" />}><AchievementsView achievements={achievements} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/achievements/:slug" element={<Suspense fallback={<SkeletonLoader type="achievement-detail" />}><AchievementDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/testimonials" element={<Suspense fallback={<SkeletonLoader type="testimonials-list" />}><TestimonialsView testimonials={testimonials} onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/testimonials/:slug" element={<Suspense fallback={<SkeletonLoader type="testimonials-detail" />}><TestimonialDetailRoute onNavigate={navigateTo} /></Suspense>} />
-            <Route path="/gallery" element={<Suspense fallback={<SkeletonLoader type="gallery" />}><GalleryView onNavigate={navigateTo} /></Suspense>} />
+            <Route path="/" element={<Home profile={profile} featuredProjects={featuredProjects} blogPosts={blogPosts} skills={skills} experience={experience} education={education} certificates={certificates} achievements={achievements} testimonials={testimonials} galleryImages={images} onNavigate={navigateTo} />} />
+            <Route path="/projects" element={<ProjectsView projects={projects} onNavigate={navigateTo} />} />
+            <Route path="/projects/:slug" element={<ProjectDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/blog" element={<BlogView posts={blogPosts} onNavigate={navigateTo} />} />
+            <Route path="/blog/category/:categorySlug" element={<BlogView posts={blogPosts} onNavigate={navigateTo} />} />
+            <Route path="/blog/tag/:tagSlug" element={<BlogView posts={blogPosts} onNavigate={navigateTo} />} />
+            <Route path="/blog/:slug" element={<BlogDetailRoute onNavigate={navigateTo} posts={blogPosts} />} />
+            <Route path="/contact" element={<Contact profile={profile} />} />
+            <Route path="/experience" element={<ExperienceView experience={experience} onNavigate={navigateTo} />} />
+            <Route path="/experience/:id" element={<ExperienceDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/education" element={<EducationView education={education} onNavigate={navigateTo} />} />
+            <Route path="/education/:slug" element={<EducationDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/skills" element={<SkillsView skills={skills} onNavigate={navigateTo} />} />
+            <Route path="/skills/:slug" element={<SkillDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/certificates" element={<CertificatesView certificates={certificates} onNavigate={navigateTo} />} />
+            <Route path="/certificates/:slug" element={<CertificateDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/achievements" element={<AchievementsView achievements={achievements} onNavigate={navigateTo} />} />
+            <Route path="/achievements/:slug" element={<AchievementDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/testimonials" element={<TestimonialsView testimonials={testimonials} onNavigate={navigateTo} />} />
+            <Route path="/testimonials/:slug" element={<TestimonialDetailRoute onNavigate={navigateTo} />} />
+            <Route path="/gallery" element={<GalleryView onNavigate={navigateTo} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

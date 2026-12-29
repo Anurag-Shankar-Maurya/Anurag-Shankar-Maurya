@@ -330,7 +330,7 @@ class BlogPostViewSet(viewsets.ReadOnlyModelViewSet):
     def featured(self, request):
         """Get featured blog posts"""
         posts = self.queryset.filter(is_featured=True)
-        serializer = BlogPostListSerializer(posts, many=True)
+        serializer = BlogPostListSerializer(posts, many=True, context={'request': request})
         return Response(serializer.data)
     
     @action(detail=False, methods=['get'], url_path='category/(?P<category_slug>[^/.]+)')
@@ -339,9 +339,9 @@ class BlogPostViewSet(viewsets.ReadOnlyModelViewSet):
         posts = self.queryset.filter(category__slug=category_slug)
         page = self.paginate_queryset(posts)
         if page is not None:
-            serializer = BlogPostListSerializer(page, many=True)
+            serializer = BlogPostListSerializer(page, many=True, context={'request': request})
             return self.get_paginated_response(serializer.data)
-        serializer = BlogPostListSerializer(posts, many=True)
+        serializer = BlogPostListSerializer(posts, many=True, context={'request': request})
         return Response(serializer.data)
     
     @action(detail=False, methods=['get'], url_path='tag/(?P<tag_slug>[^/.]+)')
@@ -350,9 +350,9 @@ class BlogPostViewSet(viewsets.ReadOnlyModelViewSet):
         posts = self.queryset.filter(tags__slug=tag_slug)
         page = self.paginate_queryset(posts)
         if page is not None:
-            serializer = BlogPostListSerializer(page, many=True)
+            serializer = BlogPostListSerializer(page, many=True, context={'request': request})
             return self.get_paginated_response(serializer.data)
-        serializer = BlogPostListSerializer(posts, many=True)
+        serializer = BlogPostListSerializer(posts, many=True, context={'request': request})
         return Response(serializer.data)
 
     @action(detail=True, methods=['get'])
@@ -418,6 +418,9 @@ class TestimonialViewSet(viewsets.ReadOnlyModelViewSet):
 # CONTACT MESSAGE VIEWSET
 # ============================================
 
+from rest_framework.throttling import ScopedRateThrottle
+
+
 @extend_schema_view(
     create=extend_schema(tags=['Contact'], description='Submit contact form'),
 )
@@ -429,6 +432,8 @@ class ContactMessageViewSet(viewsets.ModelViewSet):
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'contact'
     http_method_names = ['post']  # Only allow POST for public API
     
     def create(self, request, *args, **kwargs):
@@ -523,8 +528,7 @@ class PortfolioDataView(APIView):
         # 1. Try to fetch from Django's shared cache first (e.g. locmem, redis, file, db)
         cached_data = cache.get(CACHE_KEY)
         if cached_data is not None:
-            # Styled console log for immediate local dev visibility
-            print("\n>>> [PORTFOLIO-DATA-CACHE] Serving home page dataset from cache (0.0ms)!\n")
+            logger.debug("[PORTFOLIO-DATA-CACHE] Serving home page dataset from cache.")
             return Response(cached_data)
             
         # 2. Cache miss -> Fetch and build the payload
@@ -634,13 +638,10 @@ class PortfolioDataView(APIView):
             f"[PORTFOLIO-DATA] Unified request processed and cached. "
             f"Execution time: {duration:.4f} seconds."
         )
-        
-        # Print to stdout/terminal for immediate local dev visibility
-        print(f"\n>>> [PORTFOLIO-DATA-LOG] Unified homepage cache built successfully in {duration * 1000:.2f}ms")
-        print(">>> [PORTFOLIO-DATA-BREAKDOWN] Timing Breakdown by Section:")
-        for section, ms in sorted(timings.items()):
-            print(f"    - {section:25} : {ms:9.2f}ms")
-        print()
+        logger.debug(
+            "[PORTFOLIO-DATA-BREAKDOWN] %s",
+            ", ".join(f"{section}={ms:.2f}ms" for section, ms in sorted(timings.items())),
+        )
         
         return Response(response_payload)
 
@@ -653,7 +654,7 @@ class PortfolioDataView(APIView):
 # SITEMAP VIEW
 # ============================================
 
-from rest_framework.views import APIView
+from xml.sax.saxutils import escape as xml_escape
 from django.http import HttpResponse
 from django.utils import timezone
 from django.conf import settings
@@ -795,19 +796,19 @@ class SitemapView(APIView):
         # Add static pages
         for page in static_pages:
             xml_parts.append('  <url>')
-            xml_parts.append(f'    <loc>{base_url}{page["url"]}</loc>')
-            xml_parts.append(f'    <changefreq>{page["changefreq"]}</changefreq>')
-            xml_parts.append(f'    <priority>{page["priority"]}</priority>')
+            xml_parts.append(f'    <loc>{xml_escape(base_url + page["url"])}</loc>')
+            xml_parts.append(f'    <changefreq>{xml_escape(page["changefreq"])}</changefreq>')
+            xml_parts.append(f'    <priority>{xml_escape(page["priority"])}</priority>')
             xml_parts.append('  </url>')
         
         # Add dynamic pages
         for page in dynamic_urls:
             xml_parts.append('  <url>')
-            xml_parts.append(f'    <loc>{base_url}{page["url"]}</loc>')
-            xml_parts.append(f'    <changefreq>{page["changefreq"]}</changefreq>')
-            xml_parts.append(f'    <priority>{page["priority"]}</priority>')
+            xml_parts.append(f'    <loc>{xml_escape(base_url + page["url"])}</loc>')
+            xml_parts.append(f'    <changefreq>{xml_escape(page["changefreq"])}</changefreq>')
+            xml_parts.append(f'    <priority>{xml_escape(page["priority"])}</priority>')
             if page.get('lastmod'):
-                xml_parts.append(f'    <lastmod>{page["lastmod"]}</lastmod>')
+                xml_parts.append(f'    <lastmod>{xml_escape(page["lastmod"])}</lastmod>')
             xml_parts.append('  </url>')
         
         xml_parts.append('</urlset>')
@@ -1016,7 +1017,7 @@ def clear_portfolio_cache(sender, **kwargs):
                 cache.delete(f'bot_html:/testimonials/{id_val}')
                 cache.delete(f'bot_html:/testimonials/{id_val}/')
 
-    print(f"\n>>> [PORTFOLIO-DATA-CACHE] Cache invalidated due to model update: {sender.__name__}\n")
+    logger.debug("[PORTFOLIO-DATA-CACHE] Cache invalidated due to model update: %s", sender.__name__)
 
     # Real-time IndexNow ping if enabled
     if changed_path and getattr(settings, 'INDEXNOW_AUTO_PING', False):

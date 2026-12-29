@@ -132,6 +132,7 @@ dmypy.json
 # Note: media/ directory not needed - images stored as blobs in database
 media/
 portfolio_media/
+staticfiles/
 *.sqlite3
 *.sqlite3-journal
 

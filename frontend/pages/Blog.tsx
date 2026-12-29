@@ -22,8 +22,8 @@ export const BlogView: React.FC<{ posts: BlogPost[], onNavigate: (view: ViewStat
   const [selectedTag, setSelectedTag] = useState<string | null>(tagSlug || null);
 
   useEffect(() => {
-    if (categorySlug) setSelectedCategory(categorySlug);
-    if (tagSlug) setSelectedTag(tagSlug);
+    setSelectedCategory(categorySlug || null);
+    setSelectedTag(tagSlug || null);
   }, [categorySlug, tagSlug]);
   const [showAllTags, setShowAllTags] = useState(false);
   const [tagSearchQuery, setTagSearchQuery] = useState('');

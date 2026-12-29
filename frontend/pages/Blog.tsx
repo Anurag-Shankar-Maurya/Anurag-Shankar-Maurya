@@ -286,9 +286,11 @@ export const BlogView: React.FC<{ posts: BlogPost[], onNavigate: (view: ViewStat
                   />
                 </div>
                 <div className="px-1 flex flex-col flex-grow">
-                  <div className="text-[9px] sm:text-[10px] text-black font-bold uppercase tracking-widest mb-1 sm:mb-2">
-                    {post.category.name}
-                  </div>
+                  {post.category?.name && (
+                    <div className="text-[9px] sm:text-[10px] text-black font-bold uppercase tracking-widest mb-1 sm:mb-2">
+                      {post.category.name}
+                    </div>
+                  )}
                   <h3 className="text-sm sm:text-lg font-bold text-black mb-1 sm:mb-2 group-hover:text-black transition-colors leading-snug line-clamp-2">
                     {post.title}
                   </h3>
@@ -562,9 +564,11 @@ export const BlogDetailView: React.FC<{
       />
 
       <div className="mb-10 text-center">
-         <div className="inline-block px-4 py-1.5 rounded-full bg-[#F2F2F2] border border-[#E5E5E5] text-black text-xs font-bold uppercase tracking-widest mb-6">
-           {post.category.name}
-         </div>
+         {post.category?.name && (
+           <div className="inline-block px-4 py-1.5 rounded-full bg-[#F2F2F2] border border-[#E5E5E5] text-black text-xs font-bold uppercase tracking-widest mb-6">
+             {post.category.name}
+           </div>
+         )}
          <h1 className="text-4xl md:text-5xl font-extrabold text-black mb-6 leading-tight">{post.title}</h1>
          {post.tags && post.tags.length > 0 && (
            <div className="flex items-center justify-center gap-2 flex-wrap mb-4">

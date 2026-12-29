@@ -105,7 +105,7 @@ export interface BlogPost {
   images?: Image[];
   published_at: string;
   reading_time: number;
-  category: { name: string; slug: string; show_on_home?: boolean };
+  category: { name: string; slug: string; show_on_home?: boolean } | null;
   tags: { name: string; slug: string; show_on_home?: boolean }[];
   author: string;
   show_on_home?: boolean;

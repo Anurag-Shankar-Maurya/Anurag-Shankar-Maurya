@@ -643,7 +643,9 @@ export const Home: React.FC<HomeProps> = ({
                     />
                   </div>
                   <div className="px-1 flex flex-col flex-grow">
-                    <div className="text-[10px] text-black font-bold uppercase tracking-widest mb-2">{post.category.name}</div>
+                    {post.category?.name && (
+                      <div className="text-[10px] text-black font-bold uppercase tracking-widest mb-2">{post.category.name}</div>
+                    )}
                     <h3 className="text-lg font-bold text-black mb-2 group-hover:text-black transition-colors leading-snug line-clamp-2">{post.title}</h3>
                     <p className="text-[#4c4546] text-xs line-clamp-2 leading-[1.6] mb-4">{post.excerpt}</p>
                     
